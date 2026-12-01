@@ -2,9 +2,9 @@
 
 > A C# .NET API that ensures your group always pays its debts 🦁
 
-Lanni.io is an expense-splitting API (think Splitwise) built as a hands-on lab to learn the .NET ecosystem in depth: ASP.NET Core, Entity Framework Core, Dapper, async programming, messaging, Docker and cloud deployment.
+Lanni.io is an expense-splitting API (think Splitwise) built as a hands-on lab to learn the .NET ecosystem in depth: ASP.NET Core, Entity Framework Core, Dapper, async programming, messaging and Docker.
 
-> 🚧 **Status:** under construction. Currently in **Phase 6** (Docker + AWS).
+> 🚧 **Status:** under construction. Phases 1–6 done; messaging is optional.
 
 ---
 
@@ -27,7 +27,6 @@ Lanni.io is an expense-splitting API (think Splitwise) built as a hands-on lab t
 | Heavy reads / reports | Dapper |
 | Database | SQL Server (Express) |
 | Containers | Docker · Docker Compose |
-| Cloud | AWS |
 | Messaging (optional, last phase) | RabbitMQ or Amazon SQS |
 | Front end | Angular (to be decided) |
 
@@ -51,7 +50,7 @@ Each one is used where it is strongest. **EF Core** handles writes, transactions
   - [x] Balances per participant (`GET /api/grupos/{id}/saldos`)
   - [x] Statements (`GET /api/grupos/{id}/extrato`)
 - [x] **Phase 5 – Debt simplification algorithm:** pure, testable logic (`GET /api/grupos/{id}/transferencias`)
-- [ ] **Phase 6 – Docker + AWS:** containerize the API and deploy
+- [x] **Phase 6 – Docker:** API Dockerfile + `docker compose` for API and SQL Server
 - [ ] **Phase 7 – Messaging (optional):** `ExpenseCreated` event + consumer
 - [ ] **Later:** Angular front end, authentication
 
@@ -82,17 +81,32 @@ Lanni.io/
 
 ## Getting started
 
-**Requirements:** [.NET SDK 10](https://dotnet.microsoft.com/download) · [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+**Requirements:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (and the [.NET SDK 10](https://dotnet.microsoft.com/download) to run outside Docker)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Lanni.io.git
+git clone https://github.com/JGois1/Lanni.io.git
 cd Lanni.io
+cp .env.example .env   # then set a strong SA_PASSWORD
+docker compose up -d --build
+```
+
+Then open `http://localhost:8080/swagger`. In Development the API applies EF Core migrations on startup, so the database is created automatically.
+
+### Running the API outside Docker
+
+```bash
+docker compose up -d sqlserver
+dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost,1433;Database=Lanni;User Id=sa;Password=<SA_PASSWORD>;TrustServerCertificate=True" --project src/Lanni.Api
 dotnet run --project src/Lanni.Api
 ```
 
 Then open `http://localhost:5156/swagger`.
 
-> Database setup instructions will be added in Phase 2.
+### Tests
+
+```bash
+dotnet test
+```
 
 ## Key decisions
 

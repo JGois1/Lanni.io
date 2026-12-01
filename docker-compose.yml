@@ -17,5 +17,17 @@ services:
       retries: 10
       start_period: 20s
 
+  api:
+    build: .
+    container_name: lanni-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=Lanni;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+    ports:
+      - "8080:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
 volumes:
   lanni-sqldata:
